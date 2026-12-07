@@ -1,0 +1,55 @@
+{
+  "name": "dsh-task-board",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A local-first visual Kanban task board plugin for DeepSeek Harness with weekly completion tracking, drag-and-drop sorting, weather, and daily quotes.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "kanban",
+    "task-board",
+    "productivity",
+    "sidebar"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jellydidy/dsh-task-board.git"
+  },
+  "homepage": "https://github.com/Jellydidy/dsh-task-board#readme",
+  "bugs": {
+    "url": "https://github.com/Jellydidy/dsh-task-board/issues"
+  },
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./board.html": "./board.html"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "board.html",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  }
+}

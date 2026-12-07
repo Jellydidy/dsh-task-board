@@ -1,0 +1,6 @@
+# dsh-task-board — bundle patch.
+#
+# Pure client-side UI plugin; no host-side tools or routes required.
+- insert:
+    - id: dsh-task-board
+      name: 'dsh-task-board'
