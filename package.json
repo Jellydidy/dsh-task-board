@@ -28,6 +28,9 @@
     "./icon": "./icon.svg",
     "./board.html": "./board.html"
   },
+  "scripts": {
+    "test": "node test/smoke.mjs"
+  },
   "files": [
     "index.js",
     "client.js",
