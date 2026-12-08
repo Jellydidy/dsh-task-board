@@ -48,21 +48,26 @@
 
 ## 快速安装
 
-### 1. CLI 一键安装（推荐）
+### 1. 桌面端图形界面安装（无需命令行 · 推荐）
+
+1. 打开 DeepSeek Harness 桌面端，在左侧栏底部进入 **插件（Plugins）**（或 **设置 → 插件**）。
+2. 点击 **添加插件（Add plugin）**，粘贴以下任一地址：
+   - 预构建包（推荐，免构建授权）：`https://github.com/Jellydidy/dsh-task-board/releases/latest/download/dsh-task-board.tgz`
+   - 或 GitHub 源码：`github:Jellydidy/dsh-task-board`
+3. 安装完成后点击 **立即启用（Enable now）**，如提示需要刷新/重启客户端，按提示重启或刷新即可。
+4. 已装过旧版本的用户，在 **已安装插件（Installed plugins）** 中找到 `dsh-task-board`，点更新（Update）或卸载重装即可升级到最新 `v0.2.0`。
+
+### 2. CLI 安装（适合命令行启动 `dsh web` 的用户）
 
 ```bash
 dsh plugin add github:Jellydidy/dsh-task-board
-```
-
-如果你指定了 web profile：
-
-```bash
+# 指定 web profile：
 dsh plugin --profile web add github:Jellydidy/dsh-task-board
+# 升级：
+dsh plugin update dsh-task-board
 ```
 
-安装或升级（`dsh plugin update dsh-task-board`）后，重启 `dsh web`（或刷新客户端）即可。
-
-### 2. 如何打开
+### 3. 如何打开
 
 - **方式一（推荐 · 左侧边栏主入口）**：在 DSH **左侧导航栏**中直接点击 **「任务看板 / Task Board」**（带实时待办数角标），主画布即刻全宽展开完整任务看板。
 - **方式二（会话内快捷入口）**：点击任意会话右上角工具栏中的 **看板图标**，或在右侧栏点击 `+` 新建 **「任务看板」** 标签页；在右侧栏中点击顶栏 `⤢` 可一键展开全屏。
@@ -118,13 +123,21 @@ dsh plugin --profile web add github:Jellydidy/dsh-task-board
 
 ### Install & Open
 
+**Desktop GUI (no CLI required):**
+
+1. Open **Plugins** (or **Settings → Plugins**) in DeepSeek Harness.
+2. Click **Add plugin** and paste `https://github.com/Jellydidy/dsh-task-board/releases/latest/download/dsh-task-board.tgz` (or `github:Jellydidy/dsh-task-board`).
+3. Click **Enable now** and reload/restart if prompted.
+
+**CLI:**
+
 ```bash
 dsh plugin add github:Jellydidy/dsh-task-board
 # Update existing install:
 dsh plugin update dsh-task-board
 ```
 
-Restart `dsh web` (or reload the desktop client), then click **Task Board** in the **left sidebar** for the full-width workspace, or click the board icon in any conversation header / `+` in the right sidebar.
+Click **Task Board** in the **left sidebar** for the full-width workspace, or click the board icon in any conversation header / `+` in the right sidebar.
 
 ### Highlights
 
