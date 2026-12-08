@@ -89,6 +89,8 @@ body.embedded .embed-only{display:inline-flex}
 .board>*{align-self:start}
 .hint{text-align:center;font-size:12px;color:var(--muted);padding:6px 24px 30px}
 .hint kbd{font:11px/1 inherit;border:1px solid var(--line);border-radius:5px;padding:2px 5px;background:var(--chip)}
+.hint a,.guide-note a{color:inherit;text-decoration:none;border-bottom:1px dashed color-mix(in srgb,var(--muted) 55%,transparent);transition:.15s}
+.hint a:hover,.guide-note a:hover{color:#6d7cff;border-bottom-color:#6d7cff}
 
 /* ---------- 模块 ---------- */
 .module{
@@ -367,7 +369,7 @@ body.is-dragging .t-tools{display:none}
     <div id="weekly"></div>
   </aside>
 </main>
-<div class="hint">双击编辑文字 · 拖拽任务或模块标题调整顺序 · 一次粘贴多行可批量添加 · <kbd>/</kbd> 搜索 · <kbd>⌘Z</kbd> 撤销</div>
+<div class="hint">双击编辑文字 · 拖拽任务或模块标题调整顺序 · 一次粘贴多行可批量添加 · <kbd>/</kbd> 搜索 · <kbd>⌘Z</kbd> 撤销 · <a href="https://github.com/Jellydidy/dsh-task-board/issues/new/choose" target="_blank" rel="noopener">💬 反馈与建议</a></div>
 
 <div id="guide" class="guide-mask" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
   <div class="guide-card">
@@ -411,7 +413,7 @@ body.is-dragging .t-tools{display:none}
       </div>
     </div>
     <div class="guide-foot">
-      <span class="guide-note">提示：随时点击顶栏「?」可再次打开本说明页</span>
+      <span class="guide-note">随时点顶栏「?」重看 · <a href="https://github.com/Jellydidy/dsh-task-board/issues/new/choose" target="_blank" rel="noopener">💬 反馈与建议</a></span>
       <button id="guideClose" class="btn primary">开始使用</button>
     </div>
   </div>
@@ -1440,6 +1442,8 @@ $('#moreBtn').addEventListener('click', e => {
     <div class="pop-label">设置</div>
     <button class="pop-item" data-op="autoArchive">新一周自动收起上周已完成<span class="switch${state.settings.autoArchive ? ' on' : ''}"></span></button>
     <button class="pop-item" data-op="guide">❓ 查看一页使用说明</button>
+    <a class="pop-item" style="text-decoration:none;color:inherit" href="https://github.com/Jellydidy/dsh-task-board/issues/new/choose" target="_blank" rel="noopener">💬 反馈与建议</a>
+    <a class="pop-item" style="text-decoration:none;color:inherit" href="https://github.com/Jellydidy/dsh-task-board" target="_blank" rel="noopener">⭐ GitHub 主页 / 查看更新</a>
     <div class="pop-sep"></div>
     <button class="pop-item danger" data-op="reset">↺ 恢复示例数据</button>`, ev => {
     const op = ev.target.closest('[data-op]')?.dataset.op;

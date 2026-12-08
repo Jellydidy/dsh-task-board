@@ -13,7 +13,7 @@ function read(rel) {
 // 1. Manifest & file structure checks
 const pkg = JSON.parse(read('package.json'));
 assert.equal(pkg.name, '@jellywong/dsh-task-board');
-assert.equal(pkg.version, '0.2.1');
+assert.equal(pkg.version, '0.2.2');
 assert.equal(pkg.type, 'module');
 assert.equal(pkg.publishConfig?.access, 'public');
 assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml');
