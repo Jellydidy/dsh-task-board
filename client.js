@@ -8,7 +8,7 @@
  *   - Zero build step required for GitHub / npm installation
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-task-board',
+  id: '@jellywong/dsh-task-board',
   factory(require) {
     const React = require('react');
     const { useEffect, useRef, useState } = React;

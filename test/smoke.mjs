@@ -12,8 +12,8 @@ function read(rel) {
 
 // 1. Manifest & file structure checks
 const pkg = JSON.parse(read('package.json'));
-assert.equal(pkg.name, 'dsh-task-board');
-assert.equal(pkg.version, '0.2.0');
+assert.equal(pkg.name, '@jellywong/dsh-task-board');
+assert.equal(pkg.version, '0.2.1');
 assert.equal(pkg.type, 'module');
 assert.equal(pkg.publishConfig?.access, 'public');
 assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml');
@@ -26,7 +26,7 @@ assert.equal(pkg.exports?.['./client'], './client.js');
 
 const patchYml = read('cordis.patch.yml');
 assert.match(patchYml, /id:\s*dsh-task-board/);
-assert.match(patchYml, /name:\s*['"]?dsh-task-board['"]?/);
+assert.match(patchYml, /name:\s*['"]?@jellywong\/dsh-task-board['"]?/);
 
 assert.ok(fs.existsSync(path.join(ROOT, 'index.html')), 'GitHub Pages index.html must exist');
 assert.ok(fs.existsSync(path.join(ROOT, 'icon.svg')), 'icon.svg must exist');
@@ -122,7 +122,7 @@ const sandbox = {
 };
 vm.runInNewContext(clientJs, sandbox, { filename: 'client.js' });
 
-assert.ok(loadedModule && loadedModule.id === 'dsh-task-board');
+assert.ok(loadedModule && loadedModule.id === '@jellywong/dsh-task-board');
 const pluginDef = loadedModule.factory((id) => {
   if (id === 'react') return ReactMock;
   throw new Error('Unexpected require: ' + id);

@@ -1,6 +1,6 @@
 {
-  "name": "dsh-task-board",
-  "version": "0.2.0",
+  "name": "@jellywong/dsh-task-board",
+  "version": "0.2.1",
   "type": "module",
   "main": "./index.js",
   "description": "A local-first visual Kanban task board plugin for DeepSeek Harness with weekly completion tracking, drag-and-drop sorting, weather, and daily quotes.",

@@ -51,20 +51,20 @@
 ### 1. 桌面端图形界面安装（无需命令行 · 推荐）
 
 1. 打开 DeepSeek Harness 桌面端，在左侧栏底部进入 **插件（Plugins）**（或 **设置 → 插件**）。
-2. 点击 **添加插件（Add plugin）**，粘贴以下任一地址：
-   - 预构建包（推荐，免构建授权）：`https://github.com/Jellydidy/dsh-task-board/releases/latest/download/dsh-task-board.tgz`
-   - 或 GitHub 源码：`github:Jellydidy/dsh-task-board`
+2. 点击 **添加插件（Add plugin）**，输入包名（推荐，支持内置更新按钮与国内镜像加速）：
+   - `@jellywong/dsh-task-board`
+   - 或 GitHub / 预构建包：`https://github.com/Jellydidy/dsh-task-board/releases/latest/download/dsh-task-board.tgz`、`github:Jellydidy/dsh-task-board`
 3. 安装完成后点击 **立即启用（Enable now）**，如提示需要刷新/重启客户端，按提示重启或刷新即可。
-4. 已装过旧版本的用户，在 **已安装插件（Installed plugins）** 中找到 `dsh-task-board`，点更新（Update）或卸载重装即可升级到最新 `v0.2.0`。
+4. 通过 `@jellywong/dsh-task-board` 安装的用户，后续发布新版本会在插件详情页直接出现 **更新（Update）** 按钮。
 
 ### 2. CLI 安装（适合命令行启动 `dsh web` 的用户）
 
 ```bash
-dsh plugin add github:Jellydidy/dsh-task-board
+dsh plugin add @jellywong/dsh-task-board
 # 指定 web profile：
-dsh plugin --profile web add github:Jellydidy/dsh-task-board
-# 升级：
-dsh plugin update dsh-task-board
+dsh plugin --profile web add @jellywong/dsh-task-board
+# 或从 GitHub 安装：
+dsh plugin add github:Jellydidy/dsh-task-board
 ```
 
 ### 3. 如何打开
@@ -126,15 +126,15 @@ dsh plugin update dsh-task-board
 **Desktop GUI (no CLI required):**
 
 1. Open **Plugins** (or **Settings → Plugins**) in DeepSeek Harness.
-2. Click **Add plugin** and paste `https://github.com/Jellydidy/dsh-task-board/releases/latest/download/dsh-task-board.tgz` (or `github:Jellydidy/dsh-task-board`).
+2. Click **Add plugin** and enter `@jellywong/dsh-task-board` (recommended for in-app version checks & updates), or `https://github.com/Jellydidy/dsh-task-board/releases/latest/download/dsh-task-board.tgz`.
 3. Click **Enable now** and reload/restart if prompted.
 
 **CLI:**
 
 ```bash
+dsh plugin add @jellywong/dsh-task-board
+# Or from GitHub:
 dsh plugin add github:Jellydidy/dsh-task-board
-# Update existing install:
-dsh plugin update dsh-task-board
 ```
 
 Click **Task Board** in the **left sidebar** for the full-width workspace, or click the board icon in any conversation header / `+` in the right sidebar.
