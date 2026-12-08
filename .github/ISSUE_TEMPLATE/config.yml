@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 社区讨论与晒图（GitHub Discussions）
+    url: https://github.com/Jellydidy/dsh-task-board/discussions
+    about: 交流工作流用法、投票新功能或分享你的看板配色
+  - name: 🌐 在线体验（Live Demo）
+    url: https://jellydidy.github.io/dsh-task-board/
+    about: 免安装直接在浏览器体验最新版本

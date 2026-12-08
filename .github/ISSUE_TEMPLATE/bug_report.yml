@@ -1,0 +1,28 @@
+name: 问题反馈 / Bug Report
+description: 反馈插件安装、显示、拖拽、天气或数据同步中的异常问题
+title: '[Bug]: '
+labels: ['bug']
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 使用方式 / Environment
+      options:
+        - DeepSeek Harness 桌面端（左侧边栏主入口）
+        - DeepSeek Harness 桌面端（右侧边栏 Tab）
+        - DeepSeek Harness Web 端（dsh web）
+        - 浏览器独立打开（GitHub Pages / board.html）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 插件与 DSH 版本（选填）
+      placeholder: 例如：@jellywong/dsh-task-board 0.2.2 / DSH 0.2.x
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      placeholder: 请描述你做了什么操作、实际看到了什么、预期是什么（可附截图）
+    validations:
+      required: true

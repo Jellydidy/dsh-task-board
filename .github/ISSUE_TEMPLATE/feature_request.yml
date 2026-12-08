@@ -1,0 +1,25 @@
+name: 功能建议 / Feature Request
+description: 提出新功能想法、交互优化或使用场景建议
+title: '[Feature]: '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 你的使用场景 / 痛点
+      placeholder: 例如：我想在看板里给任务设置截止日期，或者按标签筛选……
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的实现方式（选填）
+      placeholder: 简单说说你希望它长什么样或怎么操作最顺手
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 对你的重要程度
+      options:
+        - 刚需，有了立刻天天用
+        - 锦上添花，有会更顺手
+        - 随手提个脑洞
