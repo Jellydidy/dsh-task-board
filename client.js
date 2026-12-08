@@ -2,10 +2,10 @@
  * dsh-task-board — client entry.
  *
  * Visual local-first Kanban task board for DeepSeek Harness:
- *   - Multi-module drag-and-drop Kanban board + Weekly completion summary
- *   - Built-in city weather & daily wisdom/inspire/care quotes
- *   - One-click fullscreen expansion from the right sidebar
- *   - Zero build step required for GitHub installation
+ *   - Left sidebar global entry ("Task Board / 任务看板") -> full-width main workspace panel
+ *   - Right sidebar tab & conversation header shortcut with live todo count badge
+ *   - One-click fullscreen expansion, weekly completion summary, weather & daily quotes
+ *   - Zero build step required for GitHub / npm installation
  */
 window.__ModuleLoader__.load({
   id: 'dsh-task-board',
@@ -15,6 +15,7 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
 
     const NS = 'taskBoard';
+    const PANEL_ID = 'dsh-task-board';
     const STORAGE_KEY = 'dsh-task-board.v1';
     const KIND = 'task-board';
     const TYPE_ID = 'dsh-task-board:board';
@@ -75,6 +76,19 @@ window.__ModuleLoader__.load({
       countListeners.forEach((fn) => fn(currentTodoCount));
     }
 
+    function useTodoCount() {
+      const [remaining, setRemaining] = useState(currentTodoCount);
+
+      useEffect(() => {
+        const listener = (count) => setRemaining(count);
+        countListeners.add(listener);
+        setRemaining(readTodoCount());
+        return () => countListeners.delete(listener);
+      }, []);
+
+      return remaining;
+    }
+
     function BoardIcon(props) {
       const size = (props && props.size) || 16;
       return h('svg', {
@@ -86,12 +100,42 @@ window.__ModuleLoader__.load({
         strokeWidth: 2,
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
+        style: props && props.style,
         'aria-hidden': 'true',
       }, [
         h('rect', { key: 'r0', x: 3, y: 4, width: 18, height: 16, rx: 3 }),
         h('rect', { key: 'r1', x: 6.5, y: 7.5, width: 4.5, height: 9, rx: 1 }),
         h('rect', { key: 'r2', x: 13, y: 7.5, width: 4.5, height: 5.5, rx: 1 }),
       ]);
+    }
+
+    function SidebarBoardIcon(props) {
+      const size = (props && props.size) || 18;
+      return h(BoardIcon, { size, style: { display: 'block' } });
+    }
+
+    function SidebarBoardTrailing() {
+      const remaining = useTodoCount();
+      if (remaining <= 0) return null;
+      return h('span', {
+        className: 'dtb-nav-badge',
+        'aria-hidden': 'true',
+        style: {
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minWidth: '18px',
+          height: '18px',
+          padding: '0 5px',
+          borderRadius: '999px',
+          background: '#6d7cff',
+          color: '#fff',
+          fontSize: '11px',
+          fontWeight: 600,
+          lineHeight: 1,
+          fontVariantNumeric: 'tabular-nums',
+        },
+      }, remaining > 99 ? '99+' : String(remaining));
     }
 
     function StyleTag() {
@@ -228,7 +272,17 @@ window.__ModuleLoader__.load({
       const ctx = pluginContext;
       if (!ctx) return;
       const control = ctx.get('sidebarRight');
-      if (!control || typeof control.openTab !== 'function') return;
+      if (!control || typeof control.openTab !== 'function') {
+        const layout = ctx.get('layout');
+        if (layout && typeof layout.selectPanel === 'function') {
+          try {
+            layout.selectPanel(PANEL_ID);
+          } catch (error) {
+            warn('could not select main task board panel', error);
+          }
+        }
+        return;
+      }
 
       let expanded = true;
       try {
@@ -256,15 +310,7 @@ window.__ModuleLoader__.load({
     }
 
     function HeaderBoardButton() {
-      const [remaining, setRemaining] = useState(currentTodoCount);
-
-      useEffect(() => {
-        const listener = (count) => setRemaining(count);
-        countListeners.add(listener);
-        setRemaining(readTodoCount());
-        return () => countListeners.delete(listener);
-      }, []);
-
+      const remaining = useTodoCount();
       return h(React.Fragment, null, [
         h(StyleTag, { key: 'style' }),
         h('button', {
@@ -317,6 +363,29 @@ window.__ModuleLoader__.load({
         return () => window.removeEventListener('storage', onStorage);
       }, 'dsh-task-board: storage sync');
 
+      // Primary global workspace entry: left sidebar item + full-width main canvas.
+      try {
+        ctx.effect(() => ctx.slots.inject('main', () =>
+          ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, BoardPanel)), 'dsh-task-board: main panel');
+        ctx.effect(() => ctx.slots.inject('sidebar.panellist', () =>
+          ctx.slots.register({
+            name: 'sidebar.panellist',
+            id: PANEL_ID,
+            order: 25,
+            locale: NS,
+            label: () => t('panel.title'),
+          }, SidebarBoardIcon)), 'dsh-task-board: sidebar entry');
+        ctx.effect(() => ctx.slots.inject('sidebar.panellist.trailing', () =>
+          ctx.slots.register({
+            name: 'sidebar.panellist.trailing',
+            id: PANEL_ID,
+            locale: NS,
+          }, SidebarBoardTrailing)), 'dsh-task-board: sidebar trailing');
+      } catch (error) {
+        warn('could not register left sidebar entry', error);
+      }
+
+      // Optional right sidebar tab: keep mounted alongside active conversations.
       ctx.inject(['sidebarRightTabs'], (injected) => {
         const tabs = injected.get('sidebarRightTabs');
         if (!tabs || typeof tabs.register !== 'function') return;
@@ -356,22 +425,23 @@ window.__ModuleLoader__.load({
         }, 'dsh-task-board: right sidebar tab');
       });
 
+      // Optional conversation header shortcut.
       try {
-        ctx.slots.inject('conversation.session.header.utilities', () =>
+        ctx.effect(() => ctx.slots.inject('conversation.session.header.utilities', () =>
           ctx.slots.register({
             name: 'conversation.session.header.utilities',
             id: 'dsh-task-board:header',
             order: 32,
             locale: NS,
             label: () => t('panel.open'),
-          }, HeaderBoardButton));
+          }, HeaderBoardButton)), 'dsh-task-board: header button');
       } catch (error) {
         warn('could not register header button', error);
       }
     }
 
     return {
-      inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight'],
+      inject: ['slots', 'locale'],
       apply: apply,
     };
   },

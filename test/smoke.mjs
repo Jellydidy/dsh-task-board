@@ -13,11 +13,14 @@ function read(rel) {
 // 1. Manifest & file structure checks
 const pkg = JSON.parse(read('package.json'));
 assert.equal(pkg.name, 'dsh-task-board');
+assert.equal(pkg.version, '0.2.0');
 assert.equal(pkg.type, 'module');
+assert.equal(pkg.publishConfig?.access, 'public');
 assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml');
 assert.equal(pkg.dsh?.client?.platform, 'web');
 assert.equal(pkg.dsh?.client?.immediately, true);
-assert.ok(Array.isArray(pkg.dsh?.client?.inject) && pkg.dsh.client.inject.length >= 4);
+assert.ok(Array.isArray(pkg.dsh?.client?.inject) && pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-sidebar'));
+assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-layout'));
 assert.equal(pkg.exports?.['.'], './index.js');
 assert.equal(pkg.exports?.['./client'], './client.js');
 
@@ -124,7 +127,7 @@ const pluginDef = loadedModule.factory((id) => {
   if (id === 'react') return ReactMock;
   throw new Error('Unexpected require: ' + id);
 });
-assert.deepEqual([...pluginDef.inject], ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight']);
+assert.deepEqual([...pluginDef.inject], ['slots', 'locale']);
 
 // Build mock DSH ctx
 const disposers = [];
@@ -132,6 +135,7 @@ const localeStores = {};
 const registeredTabs = [];
 const registeredSlots = [];
 let openedTab = null;
+let selectedPanel = null;
 let expandedSidebar = false;
 
 const localeSvc = {
@@ -160,6 +164,10 @@ const sidebarRightSvc = {
   openTab: (kind, opts) => { openedTab = { kind, opts }; },
 };
 
+const layoutSvc = {
+  selectPanel: (id) => { selectedPanel = id; },
+};
+
 const slotsSvc = {
   inject(_slotName, factory) {
     return factory();
@@ -172,6 +180,7 @@ const slotsSvc = {
 
 const services = new Map([
   ['locale', localeSvc],
+  ['layout', layoutSvc],
   ['sidebarRightTabs', tabsSvc],
   ['sidebarRight', sidebarRightSvc],
   ['slots', slotsSvc],
@@ -199,11 +208,28 @@ assert.equal(registeredTabs.length, 1);
 assert.equal(registeredTabs[0].id, 'dsh-task-board:board');
 assert.equal(registeredTabs[0].kind, 'task-board');
 assert.equal(registeredTabs[0].title(), '任务看板');
-assert.equal(registeredSlots.length, 2);
+assert.equal(registeredSlots.length, 5);
 
+const mainSlot = registeredSlots.find((s) => s.meta.name === 'main');
+const panellistSlot = registeredSlots.find((s) => s.meta.name === 'sidebar.panellist');
+const trailingSlot = registeredSlots.find((s) => s.meta.name === 'sidebar.panellist.trailing');
 const tabSlot = registeredSlots.find((s) => s.meta.name === 'sidebar.right.pane.tab');
 const headerSlot = registeredSlots.find((s) => s.meta.name === 'conversation.session.header.utilities');
-assert.ok(tabSlot && headerSlot);
+assert.ok(mainSlot && panellistSlot && trailingSlot && tabSlot && headerSlot);
+assert.equal(mainSlot.meta.key, 'dsh-task-board');
+assert.equal(panellistSlot.meta.id, 'dsh-task-board');
+assert.equal(panellistSlot.meta.label(), '任务看板');
+
+// Verify SidebarBoardIcon renders direct <svg> element and trailing renders count badge
+const iconEl = panellistSlot.component({ size: 18 });
+const svgEl = typeof iconEl.type === 'function' ? iconEl.type(iconEl.props) : iconEl;
+assert.equal(svgEl.type, 'svg');
+assert.equal(svgEl.props.width, 18);
+
+hookStates = []; hookIdx = 0; effectList = []; refMap = new Map();
+const trailingBadge = trailingSlot.component();
+assert.equal(trailingBadge.type, 'span');
+assert.equal(trailingBadge.children[0], '2');
 
 // Render HeaderBoardButton and verify initial todo count = 2 & click opens tab
 hookStates = []; hookIdx = 0; effectList = []; refMap = new Map();
@@ -244,5 +270,25 @@ assert.ok(postedToIframe.some((m) => m.type === 'dsh-task-board:expanded' && m.e
 cleanups.forEach((fn) => fn());
 disposers.forEach((fn) => fn());
 assert.equal(registeredTabs.length, 0);
+
+// Fallback test: when sidebarRight/sidebarRightTabs are absent, main + left sidebar still register and header opens main panel
+const fallbackSlots = [];
+const fallbackCtx = {
+  get: (name) => (name === 'locale' ? localeSvc : name === 'layout' ? layoutSvc : undefined),
+  slots: {
+    inject: (_n, f) => f(),
+    register: (meta, component) => { fallbackSlots.push({ meta, component }); return () => {}; },
+  },
+  effect: (fn) => fn(),
+  inject: () => {},
+};
+pluginDef.apply(fallbackCtx);
+assert.ok(fallbackSlots.some((s) => s.meta.name === 'main' && s.meta.key === 'dsh-task-board'));
+assert.ok(fallbackSlots.some((s) => s.meta.name === 'sidebar.panellist' && s.meta.id === 'dsh-task-board'));
+const fbHeader = fallbackSlots.find((s) => s.meta.name === 'conversation.session.header.utilities');
+hookStates = []; hookIdx = 0; effectList = []; refMap = new Map();
+const fbBtn = fbHeader.component().children.find((c) => c && c.type === 'button');
+fbBtn.props.onClick();
+assert.equal(selectedPanel, 'dsh-task-board');
 
 console.log('ALL SMOKE TESTS PASSED');

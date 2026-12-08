@@ -1,7 +1,8 @@
 {
   "name": "dsh-task-board",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
+  "main": "./index.js",
   "description": "A local-first visual Kanban task board plugin for DeepSeek Harness with weekly completion tracking, drag-and-drop sorting, weather, and daily quotes.",
   "keywords": [
     "dsh",
@@ -22,6 +23,9 @@
     "url": "https://github.com/Jellydidy/dsh-task-board/issues"
   },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -50,6 +54,8 @@
       "inject": [
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-sidebar-right"
       ]

@@ -25,7 +25,7 @@
 写代码和推进项目时，我们需要的不只是扁平的 TODO 清单，而是一个**按模块归类、顺滑拖拽、周五一键出周报**的个人工作台：
 
 - **纯本地隐私运行**：不依赖后端数据库，不注册任何会污染上下文的模型工具，任务数据始终留在你的浏览器 `localStorage` 中；
-- **DeepSeek Harness 原生集成**：嵌入会话顶栏与右侧边栏，点击看板图标即可呼出；支持一键 **⤢ 全屏展开** 浏览多列瀑布流看板；
+- **DeepSeek Harness 原生集成**：在**左侧导航栏**直接提供「任务看板」全宽工作区入口（带实时待办角标），同时支持在会话顶栏与右侧边栏呼出，并可一键 **⤢ 全屏展开**；
 - **零构建即装即用**：纯 ESM + 单文件内嵌架构，**无需 npm install 脚本或编译步骤**，一行命令直接从 GitHub 安装。
 
 ---
@@ -60,12 +60,12 @@ dsh plugin add github:Jellydidy/dsh-task-board
 dsh plugin --profile web add github:Jellydidy/dsh-task-board
 ```
 
-安装完成后重启 `dsh web`（或刷新客户端）即可。
+安装或升级（`dsh plugin update dsh-task-board`）后，重启 `dsh web`（或刷新客户端）即可。
 
 ### 2. 如何打开
 
-- **方式一**：点击任意会话右上角工具栏中的 **看板图标**（带实时待办数量角标），自动展开右侧栏并打开「任务看板」。
-- **方式二**：在右侧栏点击 `+` 新建标签页，选择 **「任务看板 / Task Board」**。
+- **方式一（推荐 · 左侧边栏主入口）**：在 DSH **左侧导航栏**中直接点击 **「任务看板 / Task Board」**（带实时待办数角标），主画布即刻全宽展开完整任务看板。
+- **方式二（会话内快捷入口）**：点击任意会话右上角工具栏中的 **看板图标**，或在右侧栏点击 `+` 新建 **「任务看板」** 标签页；在右侧栏中点击顶栏 `⤢` 可一键展开全屏。
 - **方式三（在线 / 独立运行）**：直接访问 [在线体验页](https://jellydidy.github.io/dsh-task-board/)，或用浏览器打开仓库内的 `board.html`。
 
 ---
@@ -116,11 +116,15 @@ dsh plugin --profile web add github:Jellydidy/dsh-task-board
 
 - **Live Demo**: <https://jellydidy.github.io/dsh-task-board/>
 
-### Install
+### Install & Open
 
 ```bash
 dsh plugin add github:Jellydidy/dsh-task-board
+# Update existing install:
+dsh plugin update dsh-task-board
 ```
+
+Restart `dsh web` (or reload the desktop client), then click **Task Board** in the **left sidebar** for the full-width workspace, or click the board icon in any conversation header / `+` in the right sidebar.
 
 ### Highlights
 
