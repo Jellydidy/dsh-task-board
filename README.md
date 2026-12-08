@@ -11,10 +11,19 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@jellywong/dsh-task-board"><img src="https://img.shields.io/npm/v/%40jellywong%2Fdsh-task-board?color=6d7cff&label=npm" alt="npm version" /></a>
+  <a href="https://www.npmjs.com/package/@jellywong/dsh-task-board"><img src="https://img.shields.io/npm/dw/%40jellywong%2Fdsh-task-board?color=8b5cf6&label=weekly%20downloads" alt="npm weekly downloads" /></a>
+  <a href="https://github.com/Jellydidy/dsh-task-board/actions/workflows/ci.yml"><img src="https://github.com/Jellydidy/dsh-task-board/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://jellydidy.github.io/dsh-task-board/"><img src="https://img.shields.io/badge/Live-Demo-22a355" alt="Live Demo" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
+</p>
+
+<p align="center">
   <a href="https://jellydidy.github.io/dsh-task-board/">在线体验 Live Demo</a> •
   <a href="#快速安装">快速安装</a> •
   <a href="#界面预览">界面预览</a> •
   <a href="#核心特性">核心特性</a> •
+  <a href="#反馈与迭代">反馈与迭代</a> •
   <a href="#english">English</a>
 </p>
 
@@ -148,6 +157,14 @@ Click **Task Board** in the **left sidebar** for the full-width workspace, or cl
 - **Fullscreen Expand in DSH**: Click `⤢` inside the right-sidebar panel to expand into a full-screen workspace, and `Esc` to return.
 - **One-Page Quick Guide**: First launch opens a concise single-page overlay summarizing every feature (re-open anytime via `?`).
 - **Privacy First**: Pure client-side UI (`localStorage` + optional JSON export / File System Access sync). Zero model-tool bloat, zero server uploads.
+
+## 反馈与迭代
+
+欢迎任何使用建议与问题反馈（看板内的右上角 `⋯` 与底部栏也可一键直达）：
+
+- **提 Bug / 功能建议**：[提交 Issue](https://github.com/Jellydidy/dsh-task-board/issues/new/choose)（内置结构化表单，10 秒即可提交）
+- **交流玩法与投票**：[GitHub Discussions](https://github.com/Jellydidy/dsh-task-board/discussions)
+- 如果觉得好用，点个 **Star ⭐** 会帮更多 DeepSeek Harness 用户看到它。
 
 ## License
 
