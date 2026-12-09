@@ -133,9 +133,11 @@ body.embedded .embed-only{display:inline-flex}
 .check{flex:none;width:20px;height:20px;margin-top:1px;border-radius:6px;border:1.8px solid color-mix(in srgb,var(--accent) 42%,var(--dash));background:var(--surface);display:grid;place-items:center;transition:.15s}
 .check svg{width:12px;height:12px;stroke:#fff;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .3s ease .05s}
 .check:hover{border-color:var(--accent);transform:scale(1.08)}
+.check:focus{outline:none}
+.check:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 32%,transparent)}
 .task.done .check{background:var(--accent);border-color:var(--accent)}
 .task.done .check svg{stroke-dashoffset:0}
-.task.pop .check{animation:pop .4s ease}
+.task.check-pop .check{animation:pop .4s ease}
 .star-badge{color:#f5a524;font-size:13px;line-height:21px;margin-right:-6px}
 .t-text{flex:1;font-size:14px;line-height:1.5;word-break:break-word;outline:none;border-radius:6px;padding:0 2px;min-width:0;transition:color .25s}
 .t-text[contenteditable=true]{background:var(--surface);box-shadow:0 0 0 2px var(--accent);cursor:text}
@@ -394,7 +396,7 @@ body.is-dragging .t-tools{display:none}
       <div class="g-item">
         <div class="g-ico">📊</div>
         <h3>本周已完成汇总</h3>
-        <p>勾选完成自动进入右侧「本周已完成」及每日柱状图，支持翻看往周、定位原任务与一键复制周报/待办。</p>
+        <p>勾选完成自动进入右侧「本周已完成」及每日柱状图；模块内仅保留当天已完成，往日完成自动收至右侧，支持翻看往周与一键复制周报/待办。</p>
       </div>
       <div class="g-item">
         <div class="g-ico">🌤</div>
@@ -568,6 +570,16 @@ function autoArchive() {
 }
 
 /* ================= 日期 ================= */
+function dayStart(d = new Date()) {
+  const x = new Date(d); x.setHours(0, 0, 0, 0); return x;
+}
+function dayKey(d = new Date()) {
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+function isBoardTask(t, todayMs = +dayStart()) {
+  return !t.done || (!t.archived && t.completedAt >= todayMs);
+}
+let lastDayKey = dayKey();
 function weekStart(d) {
   const x = new Date(d); x.setHours(0, 0, 0, 0);
   x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x;
@@ -931,7 +943,7 @@ function hl(text) {
 
 function taskHTML(t) {
   const cls = ['task', t.done && 'done', t.star && 'star', fresh.has(t.id) && 'fresh'].filter(Boolean).join(' ');
-  return `<li class="${cls}" draggable="true" data-tid="${t.id}">`
+  return `<li class="${cls}" data-tid="${t.id}">`
     + `<button class="check" data-act="toggle" title="${t.done ? '标记为未完成' : '标记为完成'}">${CHECK}</button>`
     + (t.star ? '<span class="star-badge" title="重点">★</span>' : '')
     + `<span class="t-text" title="双击编辑">${hl(t.text)}</span>`
@@ -939,24 +951,26 @@ function taskHTML(t) {
     + `<button class="t-btn del" data-act="del" title="删除">${XICON}</button></span></li>`;
 }
 
-function moduleMeta(m) {
-  const live = m.tasks.filter(t => !t.archived);
+function moduleMeta(m, todayMs = +dayStart()) {
+  const live = m.tasks.filter(t => isBoardTask(t, todayMs));
   const done = live.filter(t => t.done).length;
   return {live, done, pct: live.length ? Math.round(done / live.length * 100) : 0};
 }
 
 function renderBoard() {
+  clearLeaveTimers();
   const q = query.toLowerCase();
+  const todayMs = +dayStart();
   board.innerHTML = state.modules.map(m => {
     const p = PALETTE[m.color] || PALETTE.slate;
-    const {live, done, pct} = moduleMeta(m);
+    const {live, done, pct} = moduleMeta(m, todayMs);
     const vis = live.filter(t => !(state.settings.hideDone && t.done) && (!q || t.text.toLowerCase().includes(q)));
-    const empty = q ? '没有匹配的任务' : (live.length ? '已完成的任务已隐藏' : '把任务拖到这里，或在下方添加');
+    const empty = q ? '没有匹配的任务' : (live.length ? '今日已完成的任务已隐藏' : '把任务拖到这里，或在下方添加');
     return `<article class="module${q && !vis.length ? ' dim' : ''}" data-mid="${m.id}" style="--head-l:${p.head};--bg-l:${p.bg};--accent:${p.accent}">`
       + `<header class="m-head"><span class="grip" title="拖拽调整模块顺序">⋮⋮</span>`
       + `<button class="m-emoji" data-act="emoji" title="更换图标">${esc(m.emoji)}</button>`
       + `<h2 class="m-title" title="双击重命名">${esc(m.title)}</h2>`
-      + `<span class="m-count${live.length && done === live.length ? ' full' : ''}" title="已完成 / 全部">${done}/${live.length}</span>`
+      + `<span class="m-count${live.length && done === live.length ? ' full' : ''}" title="今日已完成 / 看板任务">${done}/${live.length}</span>`
       + `<button class="m-menu-btn" data-act="menu" title="模块设置">⋯</button></header>`
       + `<div class="m-progress"><i style="width:${pct}%"></i></div>`
       + `<ul class="tasks" data-empty="${empty}">${vis.map(taskHTML).join('')}</ul>`
@@ -1052,21 +1066,44 @@ board.addEventListener('click', e => {
   else if (act === 'emoji') openEmoji(a, m);
 });
 
+const leaveTimers = new Map();
+let hideRenderTimer = null;
+function clearLeaveTimers() {
+  leaveTimers.forEach(id => clearTimeout(id));
+  leaveTimers.clear();
+  clearTimeout(hideRenderTimer);
+  hideRenderTimer = null;
+}
+
 function toggleTask(li, mEl, m, t) {
   setDone(t, !t.done);
   persist();
+  const prevLeave = leaveTimers.get(t.id);
+  if (prevLeave) { clearTimeout(prevLeave); leaveTimers.delete(t.id); }
+  li.classList.remove('leaving', 'check-pop');
   li.classList.toggle('done', t.done);
   const chk = li.querySelector('.check');
   chk.title = t.done ? '标记为未完成' : '标记为完成';
   if (t.done) {
-    li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop');
+    void chk.offsetWidth;
+    li.classList.add('check-pop');
+    chk.addEventListener('animationend', () => li.classList.remove('check-pop'), {once: true});
     burst(chk, (PALETTE[m.color] || PALETTE.slate).accent);
   }
   updateModuleMeta(mEl, m);
   renderTop(); renderWeekly();
   if (t.done && state.settings.hideDone) {
-    setTimeout(() => li.classList.add('leaving'), 250);
-    setTimeout(renderBoard, 600);
+    const tid = t.id;
+    leaveTimers.set(tid, setTimeout(() => {
+      leaveTimers.delete(tid);
+      const cur = board.querySelector(`.task[data-tid="${tid}"]`);
+      if (cur && t.done && state.settings.hideDone) cur.classList.add('leaving');
+    }, 250));
+    clearTimeout(hideRenderTimer);
+    hideRenderTimer = setTimeout(() => {
+      hideRenderTimer = null;
+      if (!drag && !document.querySelector('[contenteditable=true]')) renderBoard();
+    }, 600);
   }
 }
 
@@ -1169,11 +1206,14 @@ function addModule() {
 let drag = null;
 
 board.addEventListener('mousedown', e => {
+  if (e.target.closest('button,input,textarea,[contenteditable=true]')) return;
+  const li = e.target.closest('.task');
+  if (li) { li.draggable = true; return; }
   const h = e.target.closest('.m-head');
-  if (h && !e.target.closest('button,[contenteditable=true]')) h.closest('.module').draggable = true;
+  if (h) h.closest('.module').draggable = true;
 });
 document.addEventListener('mouseup', () => {
-  if (!drag) board.querySelectorAll('.module[draggable=true]').forEach(x => x.draggable = false);
+  if (!drag) board.querySelectorAll('[draggable=true]').forEach(x => x.draggable = false);
 });
 
 board.addEventListener('dragstart', e => {
@@ -1254,7 +1294,7 @@ board.addEventListener('dragend', () => {
   if (!drag) return;
   const {type, el} = drag;
   el.classList.remove('dragging');
-  el.draggable = type === 'task';
+  el.draggable = false;
   document.body.classList.remove('is-dragging');
   if (type === 'task') {
     const rendered = new Set([...board.querySelectorAll('.task')].map(l => l.dataset.tid));
@@ -1264,7 +1304,7 @@ board.addEventListener('dragend', () => {
       const m = getM(mEl.dataset.mid);
       const ids = [...mEl.querySelectorAll('.task')].map(l => l.dataset.tid);
       const hidden = m.tasks.filter(t => !rendered.has(t.id));
-      m.tasks = ids.map(id => all.get(id)).concat(hidden);
+      m.tasks = ids.map(id => all.get(id)).filter(Boolean).concat(hidden);
     });
   } else {
     state.modules = [...board.querySelectorAll('.module')].map(x => getM(x.dataset.mid));
@@ -1289,14 +1329,15 @@ addEventListener('resize', closePop);
 addEventListener('scroll', e => { if (!pop.contains(e.target)) closePop(); }, true);
 
 function openModuleMenu(anchor, m) {
-  const doneCount = m.tasks.filter(t => t.done && !t.archived).length;
+  const todayMs = +dayStart();
+  const doneCount = m.tasks.filter(t => t.done && isBoardTask(t, todayMs)).length;
   openPop(anchor, `
     <div class="pop-label">模块颜色</div>
     <div class="swatches">${Object.entries(PALETTE).map(([k, p]) => `<button class="sw${m.color === k ? ' on' : ''}" data-color="${k}" title="${p.name}" style="--c:${p.accent};--h:${p.head}"></button>`).join('')}</div>
     <div class="pop-sep"></div>
     <button class="pop-item" data-op="rename">✏️ 重命名</button>
     <button class="pop-item" data-op="sinkdone">⬇️ 已完成任务沉底</button>
-    <button class="pop-item" data-op="archive" ${doneCount ? '' : 'disabled'}>📦 归档已完成<span class="r">${doneCount} 项</span></button>
+    <button class="pop-item" data-op="archive" ${doneCount ? '' : 'disabled'}>📦 归档今日已完成<span class="r">${doneCount} 项</span></button>
     <div class="pop-sep"></div>
     <button class="pop-item danger" data-op="delete">🗑 删除模块</button>`, e => {
     const sw = e.target.closest('[data-color]');
@@ -1312,8 +1353,8 @@ function openModuleMenu(anchor, m) {
     else if (op === 'sinkdone') {
       m.tasks = m.tasks.filter(t => !t.done).concat(m.tasks.filter(t => t.done)); commit();
     } else if (op === 'archive') {
-      m.tasks.forEach(t => { if (t.done) t.archived = true; }); commit();
-      toast(`已归档 ${doneCount} 项，完成记录仍保留在周统计中`, true);
+      m.tasks.forEach(t => { if (t.done && isBoardTask(t, todayMs)) t.archived = true; }); commit();
+      toast(`已归档 ${doneCount} 项，完成记录仍保留在「本周已完成」中`, true);
     } else if (op === 'delete') {
       state.modules = state.modules.filter(x => x !== m); commit();
       toast(`已删除模块「${short(m.title)}」`, true);
@@ -1440,7 +1481,7 @@ $('#moreBtn').addEventListener('click', e => {
     <div class="pop-sub">上次备份：${ago(last)}${fileState === 'ok' ? '（文件同步中）' : ''}<br>数据默认存在浏览器中，建议开启文件同步或定期导出。</div>
     <div class="pop-sep"></div>
     <div class="pop-label">设置</div>
-    <button class="pop-item" data-op="autoArchive">新一周自动收起上周已完成<span class="switch${state.settings.autoArchive ? ' on' : ''}"></span></button>
+    <div class="pop-sub">模块看板仅保留当天已完成，本周及往周记录均保存在右侧「本周已完成」中。</div>
     <button class="pop-item" data-op="guide">❓ 查看一页使用说明</button>
     <a class="pop-item" style="text-decoration:none;color:inherit" href="https://github.com/Jellydidy/dsh-task-board/issues/new/choose" target="_blank" rel="noopener">💬 反馈与建议</a>
     <a class="pop-item" style="text-decoration:none;color:inherit" href="https://github.com/Jellydidy/dsh-task-board" target="_blank" rel="noopener">⭐ GitHub 主页 / 查看更新</a>
@@ -1448,13 +1489,6 @@ $('#moreBtn').addEventListener('click', e => {
     <button class="pop-item danger" data-op="reset">↺ 恢复示例数据</button>`, ev => {
     const op = ev.target.closest('[data-op]')?.dataset.op;
     if (!op) return;
-    if (op === 'autoArchive') {
-      state.settings.autoArchive = !state.settings.autoArchive;
-      const n = autoArchive(); commit();
-      pop.querySelector('.switch').classList.toggle('on', state.settings.autoArchive);
-      if (n) toast(`已收起 ${n} 项往周完成的任务`, true);
-      return;
-    }
     closePop();
     if (op === 'bind') bindFile();
     else if (op === 'unbind') unbindFile();
@@ -1505,7 +1539,15 @@ weekly.addEventListener('click', e => {
 
 function locate(id) {
   const el = board.querySelector(`.task[data-tid="${id}"]`);
-  if (!el) { toast('该任务已收起归档，或被筛选 / 隐藏'); return; }
+  if (!el) {
+    const {t} = findTask(id);
+    if (t && t.done && !t.archived && t.completedAt < +dayStart()) {
+      toast('该任务为往日完成，模块仅保留当天已完成（可在此查看或撤销）');
+    } else {
+      toast('该任务已收起归档，或被筛选 / 隐藏');
+    }
+    return;
+  }
   el.scrollIntoView({behavior: 'smooth', block: 'center'});
   el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
 }
@@ -1595,7 +1637,12 @@ addEventListener('storage', e => {
   if (e.key === KEY && e.newValue) { state = load(); lastSnap = JSON.stringify(state); past = []; applyTheme(); render(); renderTodayCard(); loadWeather(); }
 });
 setInterval(() => {
-  if (autoArchive()) { silentSave(); if (!drag && !document.querySelector('[contenteditable=true]')) renderBoard(); }
+  const curDayKey = dayKey();
+  const dayChanged = curDayKey !== lastDayKey;
+  if (dayChanged) lastDayKey = curDayKey;
+  const archived = autoArchive();
+  if (archived) silentSave();
+  if ((archived || dayChanged) && !drag && !document.querySelector('[contenteditable=true]')) renderBoard();
   renderTop(); if (!drag) renderWeekly();
   renderTodayCard();
   const cached = readWxCache(state.settings.city);

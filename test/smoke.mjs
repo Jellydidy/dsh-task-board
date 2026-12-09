@@ -13,7 +13,7 @@ function read(rel) {
 // 1. Manifest & file structure checks
 const pkg = JSON.parse(read('package.json'));
 assert.equal(pkg.name, '@jellywong/dsh-task-board');
-assert.equal(pkg.version, '0.2.2');
+assert.equal(pkg.version, '0.2.3');
 assert.equal(pkg.type, 'module');
 assert.equal(pkg.publishConfig?.access, 'public');
 assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml');
@@ -46,6 +46,10 @@ const clientJs = read('client.js');
 const boardLiteralMatch = clientJs.match(/const BOARD_HTML = (".*?");/s);
 assert.ok(boardLiteralMatch, 'client.js must embed BOARD_HTML');
 assert.equal(JSON.parse(boardLiteralMatch[1]), boardHtml, 'client.js BOARD_HTML must match board.html exactly');
+assert.equal(boardHtml.includes('.task.pop'), false, 'board.html must not use .task.pop (collides with .pop)');
+assert.equal(boardHtml.includes("classList.add('pop')"), false, 'board.html must not add pop class to tasks');
+assert.ok(boardHtml.includes('check-pop'), 'board.html must use check-pop class for checkbox animation');
+assert.ok(boardHtml.includes('function isBoardTask'), 'board.html must filter board tasks via isBoardTask');
 
 const sensitivePattern = /车来了|chelaile|旺脉|佳投|依彤|inpush|数维|路线规划|换核|双十一|支付宝|\bapollo\b|\bhive\b|\bcaid\b/;
 for (const file of ['board.html', 'client.js', 'README.md', 'package.json', 'index.js', 'cordis.patch.yml']) {
