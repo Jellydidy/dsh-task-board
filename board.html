@@ -149,6 +149,7 @@ body.embedded .embed-only{display:inline-flex}
 .t-btn{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--muted);font-size:14px;background:var(--surface)}
 .t-btn:hover{background:var(--hover);color:var(--ink)}
 .t-btn.t-star:hover{color:#f5a524}
+.t-btn.t-shelve:hover{color:#7c5cff}
 .t-btn.del:hover{color:#e5484d;background:rgba(229,72,77,.1)}
 .t-btn svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
 .add-row{padding:2px 8px 10px}
@@ -156,6 +157,26 @@ body.embedded .embed-only{display:inline-flex}
 .add-input::placeholder{color:color-mix(in srgb,var(--accent) 55%,var(--muted))}
 .add-input:hover{background:color-mix(in srgb,var(--surface) 50%,transparent)}
 .add-input:focus{background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.shelved{margin:0 8px 10px;border-radius:12px;background:color-mix(in srgb,var(--surface) 58%,transparent);border:1px dashed color-mix(in srgb,var(--accent) 26%,var(--line));overflow:hidden;transition:border-color .15s}
+.shelved-head{width:100%;display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:12px;font-weight:550;color:var(--muted);transition:background .15s,color .15s}
+.shelved-head:hover{background:color-mix(in srgb,var(--surface) 60%,transparent);color:var(--ink-2)}
+.shelved-head .s-ico{display:grid;place-items:center;width:15px;height:15px;opacity:.75}
+.shelved-head .s-ico svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+.shelved-head .s-cnt{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-variant-numeric:tabular-nums}
+.shelved-head .s-chev{margin-left:auto;font-size:12px;transition:transform .2s}
+.shelved.open .shelved-head .s-chev{transform:rotate(90deg)}
+.shelved-list{list-style:none;margin:0;padding:4px 6px 6px;border-top:1px dashed color-mix(in srgb,var(--accent) 16%,var(--line));display:none}
+.shelved.open .shelved-list{display:block}
+.s-item{display:flex;align-items:flex-start;gap:7px;padding:6px;border-radius:9px;position:relative;font-size:13px;color:var(--ink-2);transition:background .15s}
+.s-item:hover{background:color-mix(in srgb,var(--surface) 82%,transparent)}
+.s-dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:5px;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted);display:grid;place-items:center}
+.s-dot svg{width:11px;height:11px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}
+.s-text{flex:1;line-height:1.45;word-break:break-word;outline:none;border-radius:6px;padding:0 2px;min-width:0}
+.s-text[contenteditable=true]{background:var(--surface);box-shadow:0 0 0 2px var(--accent);cursor:text;color:var(--ink)}
+.s-tools{position:absolute;right:5px;top:4px;display:flex;gap:2px;opacity:0;transition:.15s;padding-left:16px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--surface) 16px)}
+.s-item:hover .s-tools{opacity:1;pointer-events:auto}
+.t-btn.s-resume:hover{color:#3b82f6;background:rgba(59,130,246,.1)}
+.t-btn.s-done:hover{color:#22a355;background:rgba(34,163,85,.1)}
 .ghost-card{height:136px;border-radius:var(--radius);border:2px dashed var(--dash);display:grid;place-items:center;color:var(--muted);font-size:14px;transition:.2s}
 .ghost-card:hover{border-color:#a5b0ff;color:#6d7cff;background:color-mix(in srgb,var(--surface) 50%,transparent)}
 
@@ -319,7 +340,7 @@ body.embedded .embed-only{display:inline-flex}
 @keyframes float{50%{transform:translateY(-3px)}}
 
 body.is-dragging *{cursor:grabbing!important}
-body.is-dragging .t-tools{display:none}
+body.is-dragging .t-tools,body.is-dragging .s-tools{display:none}
 
 @media (max-width:1320px){.stats{display:none}}
 @media (max-width:1080px){
@@ -386,7 +407,7 @@ body.is-dragging .t-tools{display:none}
       <div class="g-item">
         <div class="g-ico">🧩</div>
         <h3>模块与任务管理</h3>
-        <p>支持新建、重命名、8 种配色和自定义图标；输入框回车添加任务，粘贴多行自动批量生成，双击文字修改，★ 标记重点。</p>
+        <p>支持新建、重命名、8 种配色和自定义图标；输入框回车添加任务，粘贴多行自动批量生成，双击文字修改，★ 标记重点，⏸ 暂存到搁置待定。</p>
       </div>
       <div class="g-item">
         <div class="g-ico">🔀</div>
@@ -447,6 +468,8 @@ const EMOJIS = ['🎯','💻','🤖','📚','🧩','🚀','💡','🔁','📈','
                 '🧭','🐞','🔒','🌱','☕','⭐','📌','🗂️','💬','🎨','⚙️','🏆','🌤','🎓','🗺️','⛺'];
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const XICON = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
 const SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const MOON = '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 const WEEKDAY = '一二三四五六日';
@@ -461,13 +484,14 @@ const pad = n => String(n).padStart(2, '0');
 
 let query = '', weekOffset = 0;
 const fresh = new Set();
+const shelvedOpen = new Set();
 
 function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
 
 /* ================= 数据 ================= */
 function newTask(text, done = false, at = Date.now()) {
-  return {id: uid(), text, done, completedAt: done ? at : null, star: false, archived: false, createdAt: at};
+  return {id: uid(), text, done, completedAt: done ? at : null, star: false, shelved: false, shelvedAt: null, archived: false, createdAt: at};
 }
 function seed() {
   const m = (title, emoji, color, items) => ({id: uid(), title, emoji, color, tasks: items.map(([t, d]) => newTask(t, !!d))});
@@ -508,7 +532,8 @@ function normalize(s) {
     color: PALETTE[m.color] ? m.color : 'slate',
     tasks: (m.tasks || []).filter(t => t && t.text).map(t => ({
       id: t.id || uid(), text: String(t.text), done: !!t.done, completedAt: t.done ? (t.completedAt || Date.now()) : null,
-      star: !!t.star, archived: !!(t.done && t.archived), createdAt: t.createdAt || Date.now(),
+      star: !!t.star, shelved: !!(!t.done && t.shelved), shelvedAt: !t.done && t.shelved ? (t.shelvedAt || Date.now()) : null,
+      archived: !!(t.done && t.archived), createdAt: t.createdAt || Date.now(),
     })),
   }));
   return s;
@@ -557,7 +582,13 @@ function findTask(id) {
 }
 function setDone(t, v) {
   t.done = v; t.completedAt = v ? Date.now() : null;
-  if (!v) t.archived = false;
+  if (v) { t.shelved = false; t.shelvedAt = null; }
+  else t.archived = false;
+}
+function setShelved(t, v) {
+  t.shelved = !!v;
+  t.shelvedAt = v ? Date.now() : null;
+  if (v) { t.done = false; t.completedAt = null; t.archived = false; }
 }
 function autoArchive() {
   if (!state.settings.autoArchive) return 0;
@@ -577,7 +608,7 @@ function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
 function isBoardTask(t, todayMs = +dayStart()) {
-  return !t.done || (!t.archived && t.completedAt >= todayMs);
+  return !t.shelved && (!t.done || (!t.archived && t.completedAt >= todayMs));
 }
 let lastDayKey = dayKey();
 function weekStart(d) {
@@ -917,10 +948,13 @@ function renderTop() {
   const all = state.modules.flatMap(m => m.tasks);
   const t0 = new Date(); t0.setHours(0, 0, 0, 0);
   const ws = +weekStart(now);
-  const todo = all.filter(t => !t.done).length;
+  const todo = all.filter(t => !t.done && !t.shelved).length;
+  const shelved = all.filter(t => !t.done && t.shelved).length;
   const today = all.filter(t => t.done && t.completedAt >= +t0).length;
   const week = all.filter(t => t.done && t.completedAt >= ws).length;
-  $('#stats').innerHTML = `<span class="stat"><b>${todo}</b>待办</span><span class="stat"><b>${today}</b>今日完成</span><span class="stat"><b>${week}</b>本周完成</span>`;
+  $('#stats').innerHTML = `<span class="stat"><b>${todo}</b>待办</span>`
+    + (shelved ? `<span class="stat"><b>${shelved}</b>搁置</span>` : '')
+    + `<span class="stat"><b>${today}</b>今日完成</span><span class="stat"><b>${week}</b>本周完成</span>`;
   const b = $('#toggleDone');
   b.classList.toggle('on', state.settings.hideDone);
   b.textContent = state.settings.hideDone ? '显示已完成' : '隐藏已完成';
@@ -947,7 +981,20 @@ function taskHTML(t) {
     + `<button class="check" data-act="toggle" title="${t.done ? '标记为未完成' : '标记为完成'}">${CHECK}</button>`
     + (t.star ? '<span class="star-badge" title="重点">★</span>' : '')
     + `<span class="t-text" title="双击编辑">${hl(t.text)}</span>`
-    + `<span class="t-tools"><button class="t-btn t-star" data-act="star" title="${t.star ? '取消重点' : '标为重点'}">${t.star ? '★' : '☆'}</button>`
+    + `<span class="t-tools">`
+    + (!t.done ? `<button class="t-btn t-shelve" data-act="shelve" title="搁置待定">${PAUSE}</button>` : '')
+    + `<button class="t-btn t-star" data-act="star" title="${t.star ? '取消重点' : '标为重点'}">${t.star ? '★' : '☆'}</button>`
+    + `<button class="t-btn del" data-act="del" title="删除">${XICON}</button></span></li>`;
+}
+
+function shelvedHTML(t) {
+  return `<li class="s-item" data-tid="${t.id}">`
+    + `<span class="s-dot" title="搁置待定">${PAUSE}</span>`
+    + (t.star ? '<span class="star-badge" title="重点">★</span>' : '')
+    + `<span class="s-text" title="双击编辑">${hl(t.text)}</span>`
+    + `<span class="s-tools">`
+    + `<button class="t-btn s-resume" data-act="unshelve" title="恢复到待办">${PLAY}</button>`
+    + `<button class="t-btn s-done" data-act="shelvedDone" title="标记为完成">${CHECK}</button>`
     + `<button class="t-btn del" data-act="del" title="删除">${XICON}</button></span></li>`;
 }
 
@@ -965,8 +1012,21 @@ function renderBoard() {
     const p = PALETTE[m.color] || PALETTE.slate;
     const {live, done, pct} = moduleMeta(m, todayMs);
     const vis = live.filter(t => !(state.settings.hideDone && t.done) && (!q || t.text.toLowerCase().includes(q)));
-    const empty = q ? '没有匹配的任务' : (live.length ? '今日已完成的任务已隐藏' : '把任务拖到这里，或在下方添加');
-    return `<article class="module${q && !vis.length ? ' dim' : ''}" data-mid="${m.id}" style="--head-l:${p.head};--bg-l:${p.bg};--accent:${p.accent}">`
+    const shelvedAll = m.tasks.filter(t => !t.done && t.shelved);
+    const shelvedVis = shelvedAll.filter(t => !q || t.text.toLowerCase().includes(q));
+    const isOpen = shelvedOpen.has(m.id) || !!(q && shelvedVis.length);
+    const empty = q
+      ? '没有匹配的任务'
+      : (live.length ? '今日已完成的任务已隐藏' : (shelvedAll.length ? `暂无进行中任务（有 ${shelvedAll.length} 项已搁置）` : '把任务拖到这里，或在下方添加'));
+    const shelvedBlock = shelvedAll.length
+      ? `<div class="shelved${isOpen ? ' open' : ''}">`
+        + `<button class="shelved-head" data-act="toggleShelved" type="button">`
+        + `<span class="s-ico">${PAUSE}</span><span>搁置待定</span>`
+        + `<span class="s-cnt">${q ? `${shelvedVis.length}/${shelvedAll.length}` : shelvedAll.length}</span>`
+        + `<span class="s-chev">▸</span></button>`
+        + `<ul class="shelved-list">${shelvedVis.map(shelvedHTML).join('')}</ul></div>`
+      : '';
+    return `<article class="module${q && !vis.length && !shelvedVis.length ? ' dim' : ''}" data-mid="${m.id}" style="--head-l:${p.head};--bg-l:${p.bg};--accent:${p.accent}">`
       + `<header class="m-head"><span class="grip" title="拖拽调整模块顺序">⋮⋮</span>`
       + `<button class="m-emoji" data-act="emoji" title="更换图标">${esc(m.emoji)}</button>`
       + `<h2 class="m-title" title="双击重命名">${esc(m.title)}</h2>`
@@ -975,6 +1035,7 @@ function renderBoard() {
       + `<div class="m-progress"><i style="width:${pct}%"></i></div>`
       + `<ul class="tasks" data-empty="${empty}">${vis.map(taskHTML).join('')}</ul>`
       + `<div class="add-row"><input class="add-input" data-add="${m.id}" placeholder="＋ 添加任务，回车确认" maxlength="300"></div>`
+      + shelvedBlock
       + `</article>`;
   }).join('') + `<button class="ghost-card" data-act="addModule">＋ 新建模块</button>`;
   fresh.clear();
@@ -1016,7 +1077,7 @@ function renderWeekly() {
   const todayIdx = weekOffset === 0 ? (new Date().getDay() + 6) % 7 : -1;
   const diff = count - prev;
   const cmp = diff > 0 ? `比上周多 <b>${diff}</b> 项` : diff < 0 ? `比上周少 <b>${-diff}</b> 项` : '与上周持平';
-  const todo = state.modules.reduce((n, m) => n + m.tasks.filter(t => !t.done).length, 0);
+  const todo = state.modules.reduce((n, m) => n + m.tasks.filter(t => !t.done && !t.shelved).length, 0);
 
   weekly.innerHTML = `<div class="w-card">
     <div class="w-hero">
@@ -1055,11 +1116,23 @@ board.addEventListener('click', e => {
   if (act === 'addModule') return addModule();
   const mEl = a.closest('.module');
   const m = getM(mEl.dataset.mid);
-  const li = a.closest('.task');
-  const t = li && m.tasks.find(x => x.id === li.dataset.tid);
-  if (act === 'toggle') toggleTask(li, mEl, m, t);
+  const itemEl = a.closest('.task, .s-item');
+  const t = itemEl && m.tasks.find(x => x.id === itemEl.dataset.tid);
+  if (act === 'toggle') toggleTask(itemEl, mEl, m, t);
   else if (act === 'star') { t.star = !t.star; commit(); }
-  else if (act === 'del') {
+  else if (act === 'shelve') {
+    setShelved(t, true); commit();
+    toast(`已搁置「${short(t.text)}」`, true);
+  } else if (act === 'unshelve') {
+    setShelved(t, false); fresh.add(t.id); commit();
+    toast(`已恢复「${short(t.text)}」到待办`, true);
+  } else if (act === 'shelvedDone') {
+    setDone(t, true); commit();
+    toast(`已完成「${short(t.text)}」`, true);
+  } else if (act === 'toggleShelved') {
+    if (shelvedOpen.has(m.id)) shelvedOpen.delete(m.id); else shelvedOpen.add(m.id);
+    a.closest('.shelved').classList.toggle('open', shelvedOpen.has(m.id));
+  } else if (act === 'del') {
     m.tasks = m.tasks.filter(x => x !== t); commit();
     toast(`已删除「${short(t.text)}」`, true);
   } else if (act === 'menu') openModuleMenu(a, m);
@@ -1120,9 +1193,9 @@ function burst(el, color) {
 }
 
 board.addEventListener('dblclick', e => {
-  const tt = e.target.closest('.t-text');
+  const tt = e.target.closest('.t-text, .s-text');
   if (tt) {
-    const li = tt.closest('.task');
+    const li = tt.closest('.task, .s-item');
     const {t} = findTask(li.dataset.tid);
     tt.textContent = t.text;
     editInline(tt, {li, onCommit: v => { t.text = v; commit(); }});
@@ -1572,7 +1645,7 @@ function copyWeekly() {
   toast(`已复制 ${count} 项完成事项`);
 }
 function copyTodo() {
-  const groups = state.modules.map(m => ({m, items: m.tasks.filter(t => !t.done).sort((a, b) => b.star - a.star)})).filter(g => g.items.length);
+  const groups = state.modules.map(m => ({m, items: m.tasks.filter(t => !t.done && !t.shelved).sort((a, b) => b.star - a.star)})).filter(g => g.items.length);
   if (!groups.length) { toast('没有待办任务，太棒了'); return; }
   const lines = ['待办 / 下周计划'];
   groups.forEach(g => {

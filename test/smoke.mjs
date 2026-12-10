@@ -50,6 +50,8 @@ assert.equal(boardHtml.includes('.task.pop'), false, 'board.html must not use .t
 assert.equal(boardHtml.includes("classList.add('pop')"), false, 'board.html must not add pop class to tasks');
 assert.ok(boardHtml.includes('check-pop'), 'board.html must use check-pop class for checkbox animation');
 assert.ok(boardHtml.includes('function isBoardTask'), 'board.html must filter board tasks via isBoardTask');
+assert.ok(boardHtml.includes('function setShelved'), 'board.html must support shelving tasks');
+assert.ok(boardHtml.includes('shelved-list'), 'board.html must render shelved-list drawer');
 
 const sensitivePattern = /车来了|chelaile|旺脉|佳投|依彤|inpush|数维|路线规划|换核|双十一|支付宝|\bapollo\b|\bhive\b|\bcaid\b/;
 for (const file of ['board.html', 'client.js', 'README.md', 'package.json', 'index.js', 'cordis.patch.yml']) {
@@ -61,7 +63,7 @@ const storageMap = new Map([
   ['dsh-task-board.v1', JSON.stringify({
     version: 1,
     modules: [
-      { id: 'm1', title: 'A', tasks: [{ id: 't1', text: 'One', done: false }, { id: 't2', text: 'Two', done: true }, { id: 't3', text: 'Three', done: false }] },
+      { id: 'm1', title: 'A', tasks: [{ id: 't1', text: 'One', done: false }, { id: 't2', text: 'Two', done: true }, { id: 't3', text: 'Three', done: false }, { id: 't4', text: 'Paused', done: false, shelved: true }] },
     ],
   })],
 ]);
